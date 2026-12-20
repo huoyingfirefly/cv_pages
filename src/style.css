@@ -1010,3 +1010,13 @@ body, body * { font-family: "Zpix", "Microsoft YaHei", monospace !important; fon
 .note-tags i { font-style: normal; font-size: 10.5px; color: #ffd166; border: 1px solid rgba(255, 209, 102, .4); padding: 2px 7px; }
 .note-go { display: block; margin-top: 10px; font-size: 12px; color: var(--accent); }
 .notes-sheet .note-p b { color: #1a222b; }
+
+/* 星图懒加载提示 */
+.map-loading {
+  display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 23; font-size: 14px; color: #ffd166; letter-spacing: 2px;
+  padding: 8px 16px; background: rgba(4, 8, 16, .72); border: 2px solid rgba(255, 209, 102, .5);
+  animation: loadBlink 1s steps(2) infinite;
+}
+body.route-map.sky-loading .map-loading { display: block; }
+@keyframes loadBlink { 50% { opacity: .45; } }

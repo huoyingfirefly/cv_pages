@@ -1,7 +1,9 @@
 // 星夜航线 · Three.js 星图
 // 背景 = 梵高《星月夜》公有领域原作；每个项目 = 一张真实天文照片（NASA/ESA/Wikimedia），
 // 放在 3D 空间里倾斜、悬浮、随相机环绕产生视差。
-import * as THREE from 'three';
+import {
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, NearestFilter, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, Sprite, SpriteMaterial, TextureLoader, Vector3, WebGLRenderer
+} from 'three';
 
 export const VORTICES = [
   {
@@ -52,8 +54,8 @@ function makeGlowSprite() {
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
   return tex;
 }
 
@@ -68,7 +70,7 @@ function makeDotSprite() {
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, s, s);
-  return new THREE.CanvasTexture(c);
+  return new CanvasTexture(c);
 }
 
 export function createSky(container, opts) {
@@ -77,17 +79,17 @@ export function createSky(container, opts) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.innerWidth < 820;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const renderer = new WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0x050810, 0);
   container.appendChild(renderer.domElement);
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#050810');
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  const scene = new Scene();
+  scene.background = new Color('#050810');
+  const camera = new PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(0, 0, 12);
 
-  const loader = new THREE.TextureLoader();
+  const loader = new TextureLoader();
   const glowSprite = makeGlowSprite();
   const dotSprite = makeDotSprite();
 
@@ -104,20 +106,20 @@ export function createSky(container, opts) {
     tex.needsUpdate = true;
   }
   const domeTex = { tex: null };
-  const skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(42, 64, 40),
-    new THREE.MeshBasicMaterial({ color: 0x0a1424, side: THREE.BackSide, depthWrite: false })
+  const skyDome = new Mesh(
+    new SphereGeometry(42, 64, 40),
+    new MeshBasicMaterial({ color: 0x0a1424, side: BackSide, depthWrite: false })
   );
   skyDome.rotation.y = Math.PI;   // 让贴图正面朝向初始相机
   skyDome.renderOrder = -10;
   scene.add(skyDome);
   loader.load('img/px-starry-sky-seamless.jpg', function (tex) {
-    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.colorSpace = SRGBColorSpace;
     tex.generateMipmaps = false;
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.wrapS = THREE.RepeatWrapping;          // 横向无缝平铺
-    tex.wrapT = THREE.MirroredRepeatWrapping;  // 纵向镜像，避免极点拉丝
+    tex.magFilter = NearestFilter;
+    tex.minFilter = NearestFilter;
+    tex.wrapS = RepeatWrapping;          // 横向无缝平铺
+    tex.wrapT = MirroredRepeatWrapping;  // 纵向镜像，避免极点拉丝
     domeTex.tex = tex;
     skyDome.material.map = tex;
     skyDome.material.color.set(0xffffff);
@@ -127,17 +129,17 @@ export function createSky(container, opts) {
 
   // ---------- 微弱星尘 ----------
   const dustCount = isMobile ? 60 : 110;
-  const dGeo = new THREE.BufferGeometry();
+  const dGeo = new BufferGeometry();
   const dPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
     dPos[i * 3] = (Math.random() - 0.5) * 30;
     dPos[i * 3 + 1] = (Math.random() - 0.5) * 18;
     dPos[i * 3 + 2] = (Math.random() - 0.5) * 6 - 3;
   }
-  dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-  const dust = new THREE.Points(dGeo, new THREE.PointsMaterial({
+  dGeo.setAttribute('position', new BufferAttribute(dPos, 3));
+  const dust = new Points(dGeo, new PointsMaterial({
     size: 0.07, map: dotSprite, color: 0xfff3d0, transparent: true,
-    opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    opacity: 0.5, depthWrite: false, blending: AdditiveBlending, sizeAttenuation: true
   }));
   scene.add(dust);
 
@@ -151,35 +153,35 @@ export function createSky(container, opts) {
   const cam = { dist: 12, targetDist: 12 };
 
   VORTICES.forEach(function (def) {
-    const group = new THREE.Group();
-    const disc = new THREE.Group();
+    const group = new Group();
+    const disc = new Group();
     group.add(disc);
 
     // 光晕
-    const glowMat = new THREE.SpriteMaterial({
-      map: glowSprite, color: new THREE.Color(def.glow), transparent: true,
-      opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending
+    const glowMat = new SpriteMaterial({
+      map: glowSprite, color: new Color(def.glow), transparent: true,
+      opacity: 0.34, depthWrite: false, blending: AdditiveBlending
     });
-    const glow = new THREE.Sprite(glowMat);
+    const glow = new Sprite(glowMat);
     glow.scale.setScalar(def.size * 1.55);
     glow.renderOrder = 0;
     disc.add(glow);
 
     // 照片平面
-    const pMat = new THREE.MeshBasicMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    const pMat = new MeshBasicMaterial({
+      transparent: true, depthWrite: false, side: DoubleSide,
       opacity: 0, toneMapped: false
     });
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), pMat);
+    const plane = new Mesh(new PlaneGeometry(1, 1), pMat);
     plane.scale.set(def.size, def.size * 0.7, 1);
     plane.renderOrder = 4;
     disc.add(plane);
 
     loader.load(def.img, function (tex) {
-      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.colorSpace = SRGBColorSpace;
       tex.generateMipmaps = false;
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = NearestFilter;
+      tex.minFilter = NearestFilter;
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       const asp = tex.image.width / tex.image.height;
       plane.scale.set(def.size, def.size / asp, 1);
@@ -202,11 +204,11 @@ export function createSky(container, opts) {
   const LINE_EDGES = [['rain', 'critical'], ['critical', 'workbench'], ['workbench', 'kaggle'], ['kaggle', 'edge'], ['edge', 'rain']];
   const linePos = new Float32Array(LINE_EDGES.length * 6);
   const lineCol = new Float32Array(LINE_EDGES.length * 6);
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
-  lineGeo.setAttribute('color', new THREE.BufferAttribute(lineCol, 3));
-  const lineMesh = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending
+  const lineGeo = new BufferGeometry();
+  lineGeo.setAttribute('position', new BufferAttribute(linePos, 3));
+  lineGeo.setAttribute('color', new BufferAttribute(lineCol, 3));
+  const lineMesh = new LineSegments(lineGeo, new LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, blending: AdditiveBlending
   }));
   lineMesh.renderOrder = 3;
   scene.add(lineMesh);
@@ -244,9 +246,9 @@ export function createSky(container, opts) {
   resize();
 
   // ---------- 投影与点击判定 ----------
-  const tmp = new THREE.Vector3();
-  const tmp2 = new THREE.Vector3();
-  const camRight = new THREE.Vector3();
+  const tmp = new Vector3();
+  const tmp2 = new Vector3();
+  const camRight = new Vector3();
   function updateScreen() {
     camRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
     items.forEach(function (it) {

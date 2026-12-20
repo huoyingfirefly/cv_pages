@@ -241,10 +241,12 @@ function onSkyFrame(items) {
 function ensureSky() {
   if (sky) return Promise.resolve(sky);
   if (skyPromise) return skyPromise;
-  skyPromise = import('./sky.js').then(function (m) {
+  if (routeName().name === 'map') document.body.classList.add('sky-loading');
+  skyPromise = import(/* webpackChunkName: "sky" */ './sky.js').then(function (m) {
     sky = m.createSky(document.getElementById('stage'), { onFrame: onSkyFrame });
     sky.setPointer(pointer.x, pointer.y);
     if (panelId) sky.setActive(panelId);
+    document.body.classList.remove('sky-loading');
     return sky;
   });
   return skyPromise;
@@ -1184,6 +1186,14 @@ setInterval(function () {
     clock.textContent = new Date().toLocaleTimeString();
   }
 }, 1000);
+
+// 进入首页后空闲时预加载星图模块，点「星图」时秒开
+window.addEventListener('load', function () {
+  setTimeout(function () { if (routeName().name !== 'map') ensureSky(); }, 1500);
+});
+document.querySelectorAll('a[data-nav="map"], a[href="#/map"]').forEach(function (a) {
+  a.addEventListener('pointerenter', function () { ensureSky(); }, { once: true });
+});
 
 // 启动
 let introDone = true;
