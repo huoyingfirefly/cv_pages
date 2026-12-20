@@ -183,6 +183,7 @@ function routeName() {
   }
   if (r === 'skills') return { name: 'skills' };
   if (r === 'notes') return { name: 'notes' };
+  if (r.indexOf('notes/') === 0) return { name: 'notes', slug: r.split('/')[1] };
   if (r === 'contact') return { name: 'contact' };
   return { name: 'home' };
 }
@@ -393,10 +394,68 @@ function skillsHTML() {
     + '</div></div></div></section>';
 }
 
-function notesHTML() {
+function notesIndexHTML() {
+  const notes = [
+    { slug: 'peft', no: '01', title: 'GPart 与 LoRA 的受控对比', en: 'What is left of the gap on SDXL',
+      summary: '开箱对比里 GPart 0.43 对 LoRA 0.05 的差距，有多少是方法本身，有多少只是学习率和测试集造成的？对齐配方、层覆盖和强度后重新测了一遍。',
+      tags: ['PEFT', 'SDXL', 'GPart', 'LoRA', '受控实验'] },
+    { slug: 'retrieval', no: '02', title: '从零实现中文混合检索', en: 'FTS5 bigram + 向量 + RRF',
+      summary: '把重写星图检索核心的过程记下来：为什么纯向量会漏自创专名，中文怎么进 FTS5，两路结果怎么用 RRF 合并。',
+      tags: ['FTS5', 'BM25', 'RRF', 'RAG'] }
+  ];
+  return '<section class="sec page-notes" id="page-notes">'
+    + '<div class="notes-wrap">'
+    + '<p class="ov-no">SHEET 04 · 笔记</p>'
+    + '<h2 class="ov-title">写下来的东西</h2>'
+    + '<p class="ov-sub">做项目过程中踩过的坑和想清楚的问题。</p>'
+    + '<div class="note-list">'
+    + notes.map(function (n) {
+      return '<a class="note-card" href="#/notes/' + n.slug + '" data-cursor="READ">'
+        + '<span class="note-no">NOTE ' + n.no + '</span>'
+        + '<b>' + esc(n.title) + '</b>'
+        + '<em>' + esc(n.en) + '</em>'
+        + '<p>' + esc(n.summary) + '</p>'
+        + '<span class="note-tags">' + n.tags.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</span>'
+        + '<span class="note-go">阅读全文 →</span></a>';
+    }).join('')
+    + '</div></div></section>';
+}
+
+function notePeftHTML() {
   return '<section class="sec page-notes" id="page-notes">'
     + '<div class="detail-wrap"><article class="sheet notes-sheet">'
-    + '<p class="sh-no">SHEET 04 · 笔记</p>'
+    + '<a class="sheet-back" href="#/notes" data-cursor="BACK">← 全部笔记</a>'
+    + '<p class="sh-no">NOTE 01 · 微调实验</p>'
+    + '<h1 class="sh-title">GPart 与 LoRA 的受控对比</h1>'
+    + '<p class="sh-en">What is left of the gap on SDXL</p>'
+    + '<p class="sh-tagline">同一个角色、同一种画风、同一个底模：把配方对齐之后，两种参数高效微调方式还差多少？</p>'
+    + '<h2 class="sh-h2">01 问题：开箱对比公平吗？</h2>'
+    + '<p class="note-p">GPart 把权重增量重参数化为随机划分矩阵乘对角缩放，LoRA 用低秩分解。拿各自官方配方直接比，WD14 身份分是 <b>GPart 0.43 对 LoRA 0.05</b>——看起来碾压，但官方 LoRA 配的学习率是 1e-4，权重位移只有 GPart 的 1/33。这个差距是<b>学习率造成的</b>，不是参数化方式造成的。</p>'
+    + '<h2 class="sh-h2">02 对齐协议</h2>'
+    + '<p class="note-p">把两边拉到同一条件下：同一批数据与 caption 变体、同样的目标模块与层覆盖、同一套优化器与调度，并各自在<b>自己扫出来的最优强度</b>上测。评估用 WD14 标签打身份分、色彩纹理统计看画风，再用配对 bootstrap 给两臂差距一个 95% 置信区间。</p>'
+    + '<h2 class="sh-h2">03 对齐之后：多数时候打平</h2>'
+    + '<pre class="code-card">'
+    + '干净提示词 p0          GPart 0.57  vs  LoRA 0.70   LoRA 略胜\n'
+    + '四景别留出集 α=1.0     GPart 0.50  vs  LoRA 0.55   CI [-0.06, +0.18]  打平\n'
+    + '严格等位移量 α=0.88    GPart 0.42  vs  LoRA 0.50   CI [-0.23, +0.06]  打平\n'
+    + '各自取最优强度         GPart 0.63  vs  LoRA 0.50   CI [+0.03, +0.23]  GPart 靠 1.8 倍位移赢</pre>'
+    + '<p class="note-p">换一个提示词集，身份差距能摆动 0.22；叠一个画风适配器再摆 0.09。所以 0.13 这种量级的差距，单看数字没有意义——引用时必须连配置一起引。</p>'
+    + '<h2 class="sh-h2">04 画风叠加：学得最好的，叠起来最差</h2>'
+    + '<p class="note-p">单挂时社区训的 kohya 画风 LoRA（rank 32）最好，SWD 3.336；但把它和角色适配器叠加，强度越大结果越差：4.67 → 5.01 → 5.56。反而 GPart 画风适配器单挂不突出，叠起来稳定在 3.59–3.71。画风与角色的干扰，不是参数化理论能直接预料到的。</p>'
+    + '<h2 class="sh-h2">05 复现：让结果可重复</h2>'
+    + '<p class="note-p">仓库把训练、采样、打分、bootstrap 和成本模型都拆成独立脚本，每个结果行对应一份 YAML 配置。两个容易踩的细节：采样必须固定 <code>euler_a + trailing</code>（默认的 euler + leading 会让画面整体偏移，看起来像复现失败）；命令行 <code>--identity</code> 不设默认值，防止换角色时静默继承上一组标签。</p>'
+    + '<h2 class="sh-h2">06 边界：这些结论不能往外推</h2>'
+    + '<p class="note-p">只有一个角色、一种画风、一个底模；扫了强度、层覆盖、提示词集和训练配方，但没扫 GPart 的维度 d 与学习率，LoRA 只测了 r8 和 r32。因此不能推出“低秩优于满秩”或“GPart 做不到 X”这类一般性结论；所谓“训练慢 4 倍”也只是实验里 stateless 后端的开销，不是方法本身。</p>'
+    + '<div class="sh-links"><a class="btn btn-ink" href="https://github.com/huoyingfirefly/gpart-vs-lora-SDXL" target="_blank" rel="noopener" data-cursor="GITHUB">看源码与数据</a>'
+    + '<a class="btn btn-line" href="#/notes" data-cursor="BACK">回到笔记列表</a></div>'
+    + '</article></div></section>';
+}
+
+function noteRetrievalHTML() {
+  return '<section class="sec page-notes" id="page-notes">'
+    + '<div class="detail-wrap"><article class="sheet notes-sheet">'
+    + '<a class="sheet-back" href="#/notes" data-cursor="BACK">← 全部笔记</a>'
+    + '<p class="sh-no">NOTE 01 · 检索</p>'
     + '<h1 class="sh-title">从零实现中文混合检索</h1>'
     + '<p class="sh-en">FTS5 bigram + 向量余弦 + RRF 融合</p>'
     + '<p class="sh-tagline">把重写星图检索核心的过程记下来：为什么纯向量会漏，词法怎么补，两路结果怎么合。</p>'
@@ -1060,7 +1119,12 @@ function renderRoute() {
   let html = '', bgKey = r.name === 'home' ? null : r.name, title = '陈禹翔 · 星夜航线';
   if (r.name === 'home') { html = homeHTML(); setNav('home'); title = '陈禹翔 · 星夜航线'; }
   else if (r.name === 'skills') { html = skillsHTML(); setNav('skills'); title = '技能清单 · 陈禹翔'; }
-  else if (r.name === 'notes') { html = notesHTML(); setNav('notes'); title = '笔记 · 陈禹翔'; }
+  else if (r.name === 'notes') {
+    if (r.slug === 'retrieval') { html = noteRetrievalHTML(); title = '从零实现中文混合检索 · 笔记'; }
+    else if (r.slug === 'peft') { html = notePeftHTML(); title = 'GPart 与 LoRA 的受控对比 · 笔记'; }
+    else { html = notesIndexHTML(); title = '笔记 · 陈禹翔'; }
+    setNav('notes');
+  }
   else if (r.name === 'contact') { html = contactHTML(); setNav('contact'); title = '联系 · 陈禹翔'; }
 
   view.innerHTML = html;

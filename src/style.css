@@ -991,3 +991,22 @@ body, body * { font-family: "Zpix", "Microsoft YaHei", monospace !important; fon
 @media (max-width: 900px) {
   .oi-inner em { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* 笔记列表 */
+.notes-wrap { width: 100%; max-width: 980px; margin: 0 auto; position: relative; z-index: 1; }
+.note-list { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
+.note-card {
+  display: block; text-decoration: none; color: var(--ink);
+  background: rgba(8, 13, 26, .66); border: 2px solid rgba(242, 239, 230, .16);
+  padding: 20px 24px; box-shadow: 5px 5px 0 rgba(0, 0, 0, .45);
+  transition: transform .15s, border-color .2s, background .2s;
+}
+.note-card:hover { transform: translate(-2px, -2px); border-color: var(--accent); background: rgba(14, 22, 42, .86); }
+.note-no { display: block; font-size: 11px; color: var(--accent); letter-spacing: 1px; margin-bottom: 6px; }
+.note-card b { display: block; font-size: 24px; color: #f7f4ec; margin-bottom: 2px; }
+.note-card em { display: block; font-style: normal; font-size: 13px; color: rgba(242, 239, 230, .55); margin-bottom: 10px; }
+.note-card p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.85; color: rgba(242, 239, 230, .8); max-width: 46em; }
+.note-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.note-tags i { font-style: normal; font-size: 10.5px; color: #ffd166; border: 1px solid rgba(255, 209, 102, .4); padding: 2px 7px; }
+.note-go { display: block; margin-top: 10px; font-size: 12px; color: var(--accent); }
+.notes-sheet .note-p b { color: #1a222b; }
