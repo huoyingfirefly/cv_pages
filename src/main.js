@@ -262,15 +262,21 @@ function onSkyFrame(items) {
   }
 }
 
-// 只在进入星图页时才加载 three.js 与 3D 场景
+// 星图场景：电脑端用 three.js 3D 星图；手机端（<820px）用轻量 Canvas 2D 星图，不下载 three.js
 function ensureSky() {
   if (sky) return Promise.resolve(sky);
   if (routeName().name === 'map') document.body.classList.add('sky-loading');
   if (skyPromise) return skyPromise;
-  skyPromise = import(/* webpackChunkName: "sky" */ './sky.js').then(function (m) {
-    sky = m.createSky(document.getElementById('stage'), { onFrame: onSkyFrame });
+  const stageEl = document.getElementById('stage');
+  const isSmall = window.matchMedia('(max-width: 819px)').matches;
+  skyPromise = (isSmall
+    ? import('./sky2d.js').then(function (m) { return m.createSky2D(stageEl, { onFrame: onSkyFrame }); })
+    : import(/* webpackChunkName: "sky" */ './sky.js').then(function (m) { return m.createSky(stageEl, { onFrame: onSkyFrame }); })
+  ).then(function (s) {
+    sky = s;
     sky.setPointer(pointer.x, pointer.y);
     if (panelId) sky.setActive(panelId);
+    if (sky.setVisible) sky.setVisible(routeName().name === 'map');
     document.body.classList.remove('sky-loading');
     return sky;
   }).catch(function (err) {
@@ -303,7 +309,7 @@ function ripple(x, y) {
 }
 
 stage.addEventListener('pointerdown', function (e) {
-  if (e.button !== 0 || !mapActive) return;
+  if (e.button !== 0 || !mapActive || e.isPrimary === false) return;
   dragDown = true; dragMoved = false;
   lastX = downX = e.clientX; lastY = downY = e.clientY;
   stage.style.cursor = 'grabbing';
@@ -317,7 +323,7 @@ window.addEventListener('pointermove', function (e) {
   if (sky) sky.addOrbit(-dx * 0.0017, dy * 0.0011);
 });
 window.addEventListener('pointerup', function (e) {
-  if (!dragDown) return;
+  if (!dragDown || e.isPrimary === false) return;
   dragDown = false;
   stage.style.cursor = hoverId ? 'pointer' : 'grab';
   if (dragMoved || !mapActive) return;
@@ -1131,6 +1137,7 @@ function renderRoute() {
   document.body.classList.remove('route-home', 'route-map', 'route-skills', 'route-notes', 'route-contact');
   document.body.classList.add('route-' + r.name);
   mapActive = r.name === 'map';
+  if (sky && sky.setVisible) sky.setVisible(mapActive);
   hoverId = null;
   if (sky) sky.setHover(null);
   window.scrollTo(0, 0);

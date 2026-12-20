@@ -1045,6 +1045,7 @@ body.route-map.sky-loading .map-loading { display: block; }
   .notes-sheet code { overflow-wrap: anywhere; }
   .detail-wrap { padding: 72px 12px 40px; }
 
+  body.route-map #stage { touch-action: none; }
   .map-tag .hint-desk { display: none; }
   .map-tag .hint-mob { display: inline; }
   .map-tag { left: 18px; top: 68px; }

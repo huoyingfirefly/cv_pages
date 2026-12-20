@@ -4,44 +4,9 @@
 import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, NearestFilter, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, Sprite, SpriteMaterial, TextureLoader, Vector3, WebGLRenderer
 } from 'three';
+import { VORTICES, LINE_EDGES } from './stars.js';
 
-export const VORTICES = [
-  {
-    // 01 雨前演练 — 涡状星系 M51（漩涡 / 暴雨 / 时间倒流）
-    id: 'rain', img: 'img/art-rain.png', x: 0.40, y: 0.375,
-    size: 1.9, R: 0.95, tilt: 0.42, z: -1.2, spin: 0.05, dir: -1, glow: '#ffc65c'
-  },
-  {
-    // 02 临界单元 — 神秘山星云（船底座星云，哈勃）
-    id: 'critical', img: 'img/art-critical.png', x: 0.67, y: 0.55,
-    size: 2.4, R: 1.18, tilt: 0.38, z: 1.0, spin: 0.04, dir: 1, glow: '#ffb86b'
-  },
-  {
-    // 03 客服工作台 — 玫瑰星云（染成玫瑰粉：美妆 / 共情）
-    id: 'workbench', img: 'img/art-workbench.png', x: 0.83, y: 0.28,
-    size: 1.9, R: 0.92, tilt: 0.36, z: 0.2, spin: 0.04, dir: -1, glow: '#ff8fa3'
-  },
-  {
-    // 04 Kaggle Game Agent — 螺旋星云「上帝之眼」（屏幕视觉 / 观察）
-    id: 'kaggle', img: 'img/art-kaggle.png', x: 0.52, y: 0.155,
-    size: 1.8, R: 0.86, tilt: 0.42, z: -2.0, spin: 0.05, dir: 1, glow: '#bfe0ff'
-  },
-  {
-    // 05 边缘问答 — 蟹状星云（脉冲星风 / 信号扩散）
-    id: 'edge', img: 'img/art-edge.png', x: 0.175, y: 0.76,
-    size: 1.9, R: 0.92, tilt: 0.38, z: 1.6, spin: 0.04, dir: -1, glow: '#ff9a4d'
-  },
-  {
-    // 06 春晖救援 — 太阳（SDO AIA 全圆面，带日珥：春晖与守护）
-    id: 'rescue', img: 'img/art-rescue.png', x: 0.265, y: 0.565,
-    size: 1.9, R: 0.92, tilt: 0.4, z: 0.7, spin: 0.03, dir: 1, glow: '#ff8a3c'
-  },
-  {
-    // 07 金融 RAG — 草帽星系（Spitzer：账本般的环）
-    id: 'finance', img: 'img/art-finance.png', x: 0.90, y: 0.635,
-    size: 2.0, R: 0.95, tilt: 0.36, z: -0.9, spin: 0.04, dir: -1, glow: '#7fe0d0'
-  }
-];
+
 
 function makeGlowSprite() {
   const s = 128;
@@ -201,7 +166,6 @@ export function createSky(container, opts) {
   });
 
   // ---------- 星座连线：五个星体首尾相连 ----------
-  const LINE_EDGES = [['rain', 'critical'], ['critical', 'workbench'], ['workbench', 'kaggle'], ['kaggle', 'edge'], ['edge', 'rain']];
   const linePos = new Float32Array(LINE_EDGES.length * 6);
   const lineCol = new Float32Array(LINE_EDGES.length * 6);
   const lineGeo = new BufferGeometry();
