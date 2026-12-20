@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陈禹翔 · 星夜航线 Starry Route</title>
+<meta name="description" content="陈禹翔的个人作品集：AI 叙事引擎、团结引擎游戏《临界单元》、AI 辅助工作台、Kaggle 游戏智能体、端侧大模型问答。">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<!-- 星空画布（程序绘制油彩笔触） -->
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <a class="brand" href="#" data-panel="about">
+    <span class="brand-cn">陈禹翔</span>
+    <span class="brand-en">STARRY ROUTE</span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <button class="nav-btn" data-panel="about">关于</button>
+    <button class="nav-btn" data-panel="map">星图</button>
+    <button class="nav-btn" data-panel="contact">联系</button>
+    <a class="nav-resume" href="assets/files/陈禹翔-作品集.pdf" target="_blank" rel="noopener">作品集 ↓</a>
+  </nav>
+</header>
+
+<!-- 星图主区 -->
+<main id="starmap" aria-label="作品星图">
+  <!-- 轨道装饰 -->
+  <svg class="orbits" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+    <ellipse cx="330" cy="300" rx="230" ry="150" transform="rotate(-14 330 300)"/>
+    <ellipse cx="560" cy="400" rx="390" ry="250" transform="rotate(11 560 400)"/>
+    <ellipse cx="700" cy="250" rx="210" ry="130" transform="rotate(-22 700 250)"/>
+  </svg>
+
+  <!-- 星体：点击打开右侧面板 -->
+  <button class="star star--rain" data-project="rain" style="--x:56%;--y:24%" aria-label="项目 01：雨前演练 StoryFrame">
+    <span class="body body--comet"><i class="comet-tail"></i></span>
+    <span class="star-label"><b>01</b> 雨前演练 <em>Before the Rain</em></span>
+  </button>
+
+  <button class="star star--critical" data-project="critical" style="--x:31%;--y:44%" aria-label="项目 02：临界单元 Critical Unit">
+    <span class="body body--planet"><i class="ring"></i></span>
+    <span class="star-label"><b>02</b> 临界单元 <em>Critical Unit</em></span>
+  </button>
+
+  <button class="star star--workbench" data-project="workbench" style="--x:70%;--y:50%" aria-label="项目 03：美妆电商客服 AI 辅助工作台">
+    <span class="body body--nebula"></span>
+    <span class="star-label"><b>03</b> 客服 AI 工作台 <em>Service Copilot</em></span>
+  </button>
+
+  <button class="star star--kaggle" data-project="kaggle" style="--x:82%;--y:26%" aria-label="项目 04：Kaggle Game Agent">
+    <span class="body body--probe"><i class="antenna"></i></span>
+    <span class="star-label"><b>04</b> Game Agent <em>Kaggle · WIP</em></span>
+  </button>
+
+  <button class="star star--edge" data-project="edge" style="--x:16%;--y:22%" aria-label="项目 05：边缘智能问答">
+    <span class="body body--sat"><i class="antenna"></i></span>
+    <span class="star-label"><b>05</b> 边缘问答 <em>Edge RAG</em></span>
+  </button>
+
+  <!-- 首屏提示 -->
+  <div class="hero-note">
+    <p class="hero-kicker">PORTFOLIO · 2026</p>
+    <h1>把想法，<br>送上夜空。</h1>
+    <p class="hero-sub">点一颗星，看看它是什么。</p>
+  </div>
+</main>
+
+<!-- 底部索引 -->
+<footer class="indexbar" aria-label="作品索引">
+  <div class="index-list">
+    <button data-project="rain"><b>01</b> 雨前演练</button>
+    <button data-project="critical"><b>02</b> 临界单元</button>
+    <button data-project="workbench"><b>03</b> 客服工作台</button>
+    <button data-project="kaggle"><b>04</b> Kaggle</button>
+    <button data-project="edge"><b>05</b> 边缘问答</button>
+  </div>
+  <div class="index-status">可实习 · 每周 5 天 · 3 个月</div>
+</footer>
+
+<!-- 遮罩与右侧面板 -->
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="项目详情" aria-hidden="true">
+  <button class="panel-close" id="panelClose" aria-label="关闭">×</button>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<!-- 开屏动画 -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="curtain curtain-top"><i class="brush-edge"></i></div>
+  <div class="curtain curtain-bottom"><i class="brush-edge"></i></div>
+  <div class="rocket-wrap">
+    <div class="trail"></div>
+    <svg class="rocket" viewBox="0 0 130 60" aria-hidden="true">
+      <defs>
+        <linearGradient id="rg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f2c14e"/>
+        </linearGradient>
+      </defs>
+      <path d="M6 34 L52 26 L78 12 C92 6 108 10 118 20 C108 30 92 36 78 36 L56 40 L16 44 Z" fill="url(#rg)"/>
+      <path d="M78 12 L96 4 L92 16 Z" fill="#e07a2f"/>
+      <path d="M56 40 L74 52 L82 40 Z" fill="#c9601f"/>
+      <circle cx="84" cy="24" r="6" fill="#0b1b3a"/>
+      <circle cx="86" cy="22" r="2" fill="#fff3c4"/>
+      <path d="M6 34 Q-14 36 -30 30 Q-14 42 2 44 Z" fill="#e8a838"/>
+    </svg>
+  </div>
+  <div class="intro-title">星夜航线</div>
+  <button class="intro-skip" id="skipIntro">跳过 ›</button>
+</div>
+
+<script src="assets/js/sky.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
