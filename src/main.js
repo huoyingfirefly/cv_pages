@@ -400,7 +400,7 @@ function notesIndexHTML() {
       summary: '开箱对比里 GPart 0.43 对 LoRA 0.05 的差距，有多少是方法本身，有多少只是学习率和测试集造成的？对齐配方、层覆盖和强度后重新测了一遍。',
       tags: ['PEFT', 'SDXL', 'GPart', 'LoRA', '受控实验'] },
     { slug: 'retrieval', no: '02', title: '从零实现中文混合检索', en: 'FTS5 bigram + 向量 + RRF',
-      summary: '把重写星图检索核心的过程记下来：为什么纯向量会漏自创专名，中文怎么进 FTS5，两路结果怎么用 RRF 合并。',
+      summary: '重写检索核心时遇到的两个问题：纯向量为什么漏专有名词、中文如何进入 FTS5，以及模型输出格式不稳定导致页面无法渲染的工程处理。',
       tags: ['FTS5', 'BM25', 'RRF', 'RAG'] }
   ];
   return '<section class="sec page-notes" id="page-notes">'
@@ -455,23 +455,26 @@ function noteRetrievalHTML() {
   return '<section class="sec page-notes" id="page-notes">'
     + '<div class="detail-wrap"><article class="sheet notes-sheet">'
     + '<a class="sheet-back" href="#/notes" data-cursor="BACK">← 全部笔记</a>'
-    + '<p class="sh-no">NOTE 01 · 检索</p>'
+    + '<p class="sh-no">NOTE 02 · 检索</p>'
     + '<h1 class="sh-title">从零实现中文混合检索</h1>'
     + '<p class="sh-en">FTS5 bigram + 向量余弦 + RRF 融合</p>'
-    + '<p class="sh-tagline">把重写星图检索核心的过程记下来：为什么纯向量会漏，词法怎么补，两路结果怎么合。</p>'
-    + '<h2 class="sh-h2">01 为什么纯向量会漏掉“自创专名”</h2>'
-    + '<p class="note-p">语义向量擅长理解近义表达，但对游戏里自造的人名、地名、组织名天然不敏感——它们没有语料支撑，向量距离落不到该落的位置。用户搜“维尔汀”，向量检索可能给出一个语义相近却完全无关的段落。</p>'
-    + '<h2 class="sh-h2">02 中文怎么进 FTS5：bigram 切词</h2>'
-    + '<p class="note-p">SQLite 自带的 unicode61 分词器不切中文，一整句汉字会被当成一个词。做法是写入前把连续汉字切成所有相邻两字组合，用空格连接；查询时用同一个函数切词，再用 OR 拼成 MATCH 表达式。</p>'
+    + '<p class="sh-tagline">重写检索核心时整理的技术记录：为什么纯向量会漏掉专有名词、中文如何进入 FTS5、两路结果如何融合，以及结构化输出链路上的一个工程问题。</p>'
+    + '<h2 class="sh-h2">01 问题背景：纯向量检索对专有名词的漏检</h2>'
+    + '<p class="note-p">语义向量在近义表达上表现良好，但对缺乏语料支撑的自造专有名词（人物、地名、组织名、术语缩写）并不敏感。此类查询的向量距离往往无法落到目标片段，排序靠前的是语义相近但内容无关的段落。因此需要在语义检索之外引入精确匹配能力，两者结果再做融合。</p>'
+    + '<h2 class="sh-h2">02 中文全文检索：bigram 切词</h2>'
+    + '<p class="note-p">SQLite FTS5 默认的 unicode61 分词器按空白与字符类别切分，不包含中文分词逻辑：连续汉字序列会被识别为单个词项，导致子串查询零命中。处理方式是在写入与查询两侧使用同一个确定性切词函数——连续汉字切为相邻两字组合，英文与数字保留整词并转小写，标点作为分隔符。</p>'
     + '<pre class="code-card">学习计划 → 学习 习计 计划\nMATCH \'"学习" OR "习计" OR "计划"\'</pre>'
-    + '<p class="note-p">英文和数字保持整词小写；标点当作分隔符；单个汉字原样保留。两字专名两个 bigram 必中其一，比 trigram 分词器更适合中文短查询。</p>'
-    + '<h2 class="sh-h2">03 BM25 与 RRF：只比名次，不加分数</h2>'
-    + '<p class="note-p">词法一路用 FTS5 内置 bm25() 排序（返回负值，升序即最相关）。它和余弦相似度量纲不同，不能直接相加；RRF 只看两路的名次：每个结果按 1 / (60 + rank) 计分，同时出现在两路前列的文档会自然胜出。</p>'
-    + '<pre class="code-card">RRF(d) = Σ 1 / (60 + rank_i(d))\n两路都排第 1 → 0.0328，只在一路第 1 → 0.0164</pre>'
-    + '<h2 class="sh-h2">04 融合之后的两道过滤</h2>'
-    + '<p class="note-p">一是语义相似度下限：低于阈值的候选丢弃，但词法命中的文档要豁免（专名的语义分天然偏低）。二是多样性：与已选文档字符重叠过高的跳过，避免三条结果都是同一段的变体。</p>'
-    + '<h2 class="sh-h2">05 我踩过的坑</h2>'
-    + '<p class="note-p">Windows 上索引文件被 SQLite 连接占着无法替换——连接必须放进 finally 里关闭；索引先写 .tmp 再原子替换，避免中途失败留下半成品；向量 BLOB 读写统一用 float32，读写 dtype 不一致会得到一堆乱码数值。</p>'
+    + '<p class="note-p">两字专有名词的任意相邻两字组合都会被索引覆盖，单个汉字原样保留。与 trigram 分词器（要求查询长度不少于 3）相比，bigram 对中文短查询的召回更完整，且不引入额外依赖。</p>'
+    + '<h2 class="sh-h2">03 BM25 与 RRF：只比较名次，不直接相加</h2>'
+    + '<p class="note-p">词法一侧使用 FTS5 内置的 bm25() 排序（返回负值，升序即最相关）。余弦相似度与 BM25 的量纲不同，不能直接加权求和。RRF（Reciprocal Rank Fusion）只使用名次信息：每个候选按 1 / (k + rank) 计分，k 取 60；同时出现在两路前列的候选会自然获得更高的融合分。</p>'
+    + '<pre class="code-card">RRF(d) = Σ 1 / (60 + rank_i(d))\n两路均排第 1 → 0.0328；仅一路排第 1 → 0.0164</pre>'
+    + '<h2 class="sh-h2">04 融合后的过滤策略</h2>'
+    + '<p class="note-p">融合只给出排序，还需两道过滤。其一是语义相似度下限：低于阈值的候选丢弃，但词法命中的候选予以豁免，因为专有名词的语义分天然偏低，不能误杀。其二是去重与多样性控制：与已选片段字符重叠过高的候选跳过，避免返回同一段落的多个变体。</p>'
+    + '<h2 class="sh-h2">05 工程难点：模型输出格式不稳定导致页面无法渲染</h2>'
+    + '<p class="note-p"><b>现象。</b>主生成模型在长文本输出中偶发偏离约定格式：JSON 缺少字段、被代码块包裹，或附带解释性文字。前端按约定解析失败，导致页面无法正常渲染。</p>'
+    + '<p class="note-p"><b>处理。</b>将“内容生成”与“结构输出”拆分为两次独立的模型调用：主模型负责内容生成（温度 0.7，流式返回）；辅助模型使用温度 0 的确定性输出，专门生成固定结构的判定结果（JSON / 标记字段）。前端只消费解析后的结构化字段，不再直接依赖自然语言文本的排版。</p>'
+    + '<p class="note-p"><b>效果。</b>结构输出的稳定性明显提升；内容生成与格式判定可独立重试与降级；解析失败时可回退到容错解析与默认值，不再阻塞页面渲染。</p>'
+    + '<p class="note-p"><b>其它工程细节。</b>Windows 下 SQLite 连接需在 finally 中关闭，否则索引文件无法替换；索引先写入临时文件再原子替换，避免中途失败留下半成品；向量 BLOB 读写统一使用 float32，避免读写类型不一致导致数值错误。</p>'
     + '<div class="sh-links"><a class="btn btn-ink" href="#/map" data-cursor="MAP">去星图看作品</a>'
     + '<a class="btn btn-line" href="https://github.com/huoyingfirefly/beforerain" target="_blank" rel="noopener" data-cursor="GITHUB">看源码</a></div>'
     + '</article></div></section>';
