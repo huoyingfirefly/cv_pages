@@ -215,15 +215,40 @@ let hoverId = null;
 let sky = null;
 let skyPromise = null;
 
+let winW = window.innerWidth;
+let winH = window.innerHeight;
+window.addEventListener('resize', function () { winW = window.innerWidth; winH = window.innerHeight; });
+
 function onSkyFrame(items) {
+  const mobile = winW < 820;
+  const placed = [];
   items.forEach(function (p) {
     const el = labelEls[p.id];
     if (!el) return;
-    el.style.transform = 'translate(-50%, -50%) translate(' + p.x.toFixed(1) + 'px, ' + (p.y + p.r * 0.9 + 26).toFixed(1) + 'px)';
-    el.classList.toggle('show', mapActive && window.innerWidth >= 820);
-    el.classList.toggle('focus', mapActive && p.id === hoverId);
+    let x = p.x;
+    let y = p.y + p.r * 0.9 + 26;
+    if (mobile) {
+      // 手机端：标签夹在屏幕内、不压到底部导览条，并互相错开避免重叠
+      const hw = (el.offsetWidth || 90) / 2 + 4;
+      const hh = (el.offsetHeight || 34) + 4;
+      const clampY = function (v) { return Math.max(74, Math.min(winH - 128, v)); };
+      const hit = function (yy) {
+        return placed.some(function (r) { return Math.abs(r.x - x) < r.hw + hw && Math.abs(r.y - yy) < (r.hh + hh) / 2; });
+      };
+      x = Math.max(hw, Math.min(winW - hw, x));
+      const base = y;
+      const cands = [clampY(base), clampY(base - hh * 2), clampY(base + hh), clampY(base - hh)];
+      y = clampY(base);
+      for (let i = 0; i < cands.length; i++) {
+        if (!hit(cands[i])) { y = cands[i]; break; }
+      }
+      placed.push({ x: x, y: y, hw: hw, hh: hh });
+    }
+    el.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)';
+    el.classList.toggle('show', mapActive);
+    el.classList.toggle('focus', mapActive && p.id === hoverId && !mobile);
   });
-  if (mapActive && window.innerWidth >= 820) {
+  if (mapActive && !mobile) {
     const id = pointer.x < 0 ? null : sky.hitTest(pointer.x, pointer.y);
     if (id !== hoverId) {
       hoverId = id;

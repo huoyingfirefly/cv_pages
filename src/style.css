@@ -780,8 +780,10 @@ body.route-map .indexbar, body.route-map .map-tools { opacity: 1; pointer-events
 .orbit-items:hover, .orbit-items:hover .oi-inner { animation-play-state: paused; }
 
 /* 详情页容器 */
-.detail-wrap { width: 100%; min-height: 100vh; padding: 92px 20px 60px; display: flex; justify-content: center; align-items: flex-start; }
-.detail-wrap .sheet { margin: 0; }
+.detail-wrap { width: 100%; max-width: 100%; min-height: 100vh; padding: 92px 20px 60px; display: flex; justify-content: center; align-items: flex-start; }
+.detail-wrap .sheet { margin: 0; min-width: 0; width: 100%; max-width: 940px; }
+.notes-sheet { overflow-wrap: anywhere; }
+.notes-sheet .code-card { max-width: 100%; -webkit-overflow-scrolling: touch; }
 
 @media (max-width: 900px) {
   .home-right { order: -1; }
@@ -1020,3 +1022,62 @@ body, body * { font-family: "Zpix", "Microsoft YaHei", monospace !important; fon
 }
 body.route-map.sky-loading .map-loading { display: block; }
 @keyframes loadBlink { 50% { opacity: .45; } }
+
+/* =========================================================
+   v11：手机端适配（笔记完整显示 / 星图项目名称 / 导览条不溢出）
+   ========================================================= */
+.view { height: 100vh; height: 100dvh; }
+.map-tag .hint-mob { display: none; }
+
+@media (max-width: 820px) {
+  /* 笔记正文：标题与代码块按屏幕宽度收缩，代码块内部横向滚动 */
+  .notes-sheet .sh-title { font-size: 25px; line-height: 1.35; }
+  .notes-sheet .sh-en { font-size: 14px; margin-bottom: 18px; }
+  .notes-sheet .sh-tagline { font-size: 15px; line-height: 1.7; }
+  .notes-sheet .sh-h2 { font-size: 16px; margin: 20px 0 8px; }
+  .notes-sheet .note-p { font-size: 13.5px; line-height: 1.95; margin-bottom: 10px; }
+  .notes-sheet .code-card {
+    font-size: 11px; line-height: 1.8; padding: 12px 12px;
+    white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+    overflow-x: visible; margin: 6px 0 14px;
+  }
+  .notes-sheet .sh-links { flex-wrap: wrap; }
+  .notes-sheet code { overflow-wrap: anywhere; }
+  .detail-wrap { padding: 72px 12px 40px; }
+
+  .map-tag .hint-desk { display: none; }
+  .map-tag .hint-mob { display: inline; }
+  .map-tag { left: 18px; top: 68px; }
+
+  /* 星图：星体下方直接显示中文项目名（去掉英文副标题，避免拥挤） */
+  .v-label {
+    font-size: 11.5px; padding: 2px 7px 3px; gap: 1px;
+    background: rgba(4, 8, 16, .72); border-color: rgba(242, 239, 230, .18);
+  }
+  .v-label span { font-size: 9px; letter-spacing: .04em; }
+  .v-label i { display: none; }
+  .v-label.show { opacity: .96; }
+
+  /* 星图底部项目名：固定两行四列，字号可读，给底部手势条留安全区 */
+  body.route-map .indexbar {
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    height: auto; min-height: 0;
+  }
+  body.route-map .index {
+    display: grid; grid-template-columns: repeat(4, max-content);
+    justify-content: center; column-gap: 10px; row-gap: 2px;
+    width: 100%; overflow: visible; flex-wrap: nowrap;
+  }
+  body.route-map .index button { font-size: 11px; padding: 4px 3px; gap: 3px; }
+  body.route-map .index button span { font-size: 9.5px; }
+  body.route-map .pager { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+  /* 导览条：窄屏收窄，不超出屏幕宽度 */
+  .pager { max-width: calc(100vw - 12px); gap: 4px; padding: 6px 7px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .pager-steps { gap: 2px; }
+  .pager-steps li { gap: 2px; }
+  .pager-steps li + li::before { width: 5px; margin-right: 0; }
+  .pager-steps a { padding: 4px 5px; font-size: 10.5px; gap: 2px; }
+  .pager-btn { padding: 4px 7px; font-size: 10.5px; }
+  .view { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+}
