@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23070b1a'/%3E%3Cpath d='M5 1h2v3h3v2H7v4H5V6H2V4h3z' fill='%23ffd166'/%3E%3C/svg%3E" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>陈禹翔 · 个人网站</title>
+<meta name="theme-color" content="#070b1a" />
+<meta property="og:title" content="陈禹翔 · 个人网站" />
+<meta property="og:description" content="做 AI 应用，也做游戏。昆明理工大学计算机科学与技术大二。" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="og.png" />
+<meta name="description" content="陈禹翔的个人作品集：AI 叙事引擎《StoryFrame》、团结引擎游戏《临界单元》、电商客服 AI 工作台、Kaggle 游戏智能体、春晖救援、金融 RAG、端侧问答。" />
+  <script type="module" crossorigin src="./assets/index-BgM-cRD-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-olXxvsFm.css">
+</head>
+<body class="route-home">
+
+<!-- 背景：星图页是 3D canvas 透出；其他页用画卷层做底 -->
+<div id="stage" aria-hidden="true"></div>
+<div class="page-bg" id="pageBg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <a class="wordmark" href="#/" data-cursor="HOME">陈禹翔</a>
+  <nav class="nav" aria-label="主导航">
+    <a class="nav-link" href="#/" data-nav="home">首页</a>
+    <a class="nav-link" href="#/map" data-nav="map">星图</a>
+    <a class="nav-link" href="#/skills" data-nav="skills">技能</a>
+    <a class="nav-link" href="#/notes" data-nav="notes">笔记</a>
+    <a class="nav-link" href="#/contact" data-nav="contact">联系</a>
+  </nav>
+</header>
+
+<!-- 星图页专属 UI（只在 #/map 显示） -->
+<div class="map-loading" id="mapLoading">正在加载星图…</div>
+<div class="map-tag"><span>SHEET 02 · 项目星图</span><em><span class="hint-desk">拖拽旋转 · 滚轮缩放 · 点击星体 · 按 1–7 直达</span><span class="hint-mob">单指拖动旋转 · 双指缩放 · 点星体看项目</span></em></div>
+<div id="labels" aria-hidden="true"></div>
+<footer class="indexbar">
+  <nav class="index" aria-label="作品索引">
+    <button data-project="rain" data-cursor="OPEN"><span>01</span>AI 叙事引擎</button>
+    <button data-project="critical" data-cursor="OPEN"><span>02</span>临界单元</button>
+    <button data-project="workbench" data-cursor="OPEN"><span>03</span>客服工作台</button>
+    <button data-project="kaggle" data-cursor="OPEN"><span>04</span>Kaggle</button>
+    <button data-project="edge" data-cursor="OPEN"><span>05</span>边缘问答</button>
+    <button data-project="rescue" data-cursor="OPEN"><span>06</span>春晖救援</button>
+    <button data-project="finance" data-cursor="OPEN"><span>07</span>金融 RAG</button>
+  </nav>
+  <p class="avail">可实习　每周 5 天 / 连续 3 个月</p>
+</footer>
+<div class="map-tools">
+  <p class="hint">拖拽旋转视角 · 点击星体查看</p>
+  <div class="tool-row">
+    <button class="tool-btn" id="resetView" data-cursor="RESET">↺ 重置视角</button>
+  </div>
+</div>
+
+<!-- 页面容器：首页 / 星图 / 技能 / 联系 -->
+<main id="view" class="view"></main>
+
+<!-- 星图内嵌的项目面板（项目信息融入星图页） -->
+<div class="mp-scrim" id="mpScrim"></div>
+<aside class="map-panel" id="mapPanel" role="dialog" aria-modal="true" aria-label="项目详情" aria-hidden="true">
+  <div class="mp-sheet">
+    <button class="mp-close" id="mpClose" aria-label="关闭" data-cursor="CLOSE">×</button>
+    <div id="mpBody"></div>
+  </div>
+</aside>
+
+<!-- 线性引导：01 → 02 → 03 → 04 -->
+<nav class="pager" id="pager" aria-label="线性导览">
+  <a class="pager-btn" id="pagerPrev" href="#/" data-cursor="PREV">← 上一页</a>
+  <ol class="pager-steps">
+    <li><a href="#/" data-step="home"><i>01</i><span>首页</span></a></li>
+    <li><a href="#/map" data-step="map"><i>02</i><span>星图</span></a></li>
+    <li><a href="#/skills" data-step="skills"><i>03</i><span>技能</span></a></li>
+    <li><a href="#/notes" data-step="notes"><i>04</i><span>笔记</span></a></li>
+    <li><a href="#/contact" data-step="contact"><i>05</i><span>联系</span></a></li>
+  </ol>
+  <a class="pager-btn pager-next" id="pagerNext" href="#/map" data-cursor="NEXT">下一页 →</a>
+</nav>
+
+<!-- 自定义光标标签 -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+</body>
+</html>
