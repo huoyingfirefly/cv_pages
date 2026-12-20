@@ -265,14 +265,18 @@ function onSkyFrame(items) {
 // 只在进入星图页时才加载 three.js 与 3D 场景
 function ensureSky() {
   if (sky) return Promise.resolve(sky);
-  if (skyPromise) return skyPromise;
   if (routeName().name === 'map') document.body.classList.add('sky-loading');
+  if (skyPromise) return skyPromise;
   skyPromise = import(/* webpackChunkName: "sky" */ './sky.js').then(function (m) {
     sky = m.createSky(document.getElementById('stage'), { onFrame: onSkyFrame });
     sky.setPointer(pointer.x, pointer.y);
     if (panelId) sky.setActive(panelId);
     document.body.classList.remove('sky-loading');
     return sky;
+  }).catch(function (err) {
+    document.body.classList.remove('sky-loading');
+    skyPromise = null;
+    throw err;
   });
   return skyPromise;
 }
@@ -1212,12 +1216,15 @@ setInterval(function () {
   }
 }, 1000);
 
-// 进入首页后空闲时预加载星图模块，点「星图」时秒开
-window.addEventListener('load', function () {
-  setTimeout(function () { if (routeName().name !== 'map') ensureSky(); }, 1500);
-});
-document.querySelectorAll('a[data-nav="map"], a[href="#/map"]').forEach(function (a) {
+// 星图模块预加载：不等 load（load 会被字体等资源拖慢），首屏渲染后立刻在空闲时开始
+function prefetchSky() { if (routeName().name !== 'map') ensureSky(); }
+if ('requestIdleCallback' in window) requestIdleCallback(prefetchSky, { timeout: 600 });
+else setTimeout(prefetchSky, 150);
+// 桌面悬停 / 手机按下导航时立即开始加载，点「星图」时秒开
+document.querySelectorAll('a[data-nav="map"], a[href="#/map"], .indexbar button[data-project]').forEach(function (a) {
   a.addEventListener('pointerenter', function () { ensureSky(); }, { once: true });
+  a.addEventListener('pointerdown', function () { ensureSky(); }, { once: true });
+  a.addEventListener('touchstart', function () { ensureSky(); }, { once: true, passive: true });
 });
 
 // 启动
