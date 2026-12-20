@@ -544,7 +544,7 @@ function contactHTML() {
     + '<p class="pc-line">Gitee / GitHub：fire-flies · huoyingfirefly</p>'
     + '<p class="pc-line pc-quote">“做能玩、能用的 AI 应用与游戏。”</p>'
     + '</div>'
-    + '<div class="pc-stamp pc-stamp--back"><span>STARRY<br>ROUTE</span><i>★</i></div>'
+    + '<div class="pc-stamp pc-stamp--back"><span>PERSONAL<br>SITE</span><i>★</i></div>'
     + '<button class="pc-flip" data-flip data-cursor="FLIP">翻回正面 ↺</button>'
     + '</div>'
     + '</div></div>'
@@ -1146,8 +1146,8 @@ function renderRoute() {
   setPanel(null);
   if (sky) sky.setActive(null);
   view.style.pointerEvents = '';
-  let html = '', bgKey = r.name === 'home' ? null : r.name, title = '陈禹翔 · 星夜航线';
-  if (r.name === 'home') { html = homeHTML(); setNav('home'); title = '陈禹翔 · 星夜航线'; }
+  let html = '', bgKey = r.name === 'home' ? null : r.name, title = '陈禹翔 · 个人网站';
+  if (r.name === 'home') { html = homeHTML(); setNav('home'); title = '陈禹翔 · 个人网站'; }
   else if (r.name === 'skills') { html = skillsHTML(); setNav('skills'); title = '技能清单 · 陈禹翔'; }
   else if (r.name === 'notes') {
     if (r.slug === 'retrieval') { html = noteRetrievalHTML(); title = '从零实现中文混合检索 · 笔记'; }
